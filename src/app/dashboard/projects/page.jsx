@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/projects`;
 const SUBTASKS_KEY = 'project-subtasks';
@@ -212,7 +210,6 @@ function DeadlineSection({ projects, onSelectProject }) {
 }
 
 export default function ProjectsPage() {
-  const router = useRouter();
   const [projects, setProjects] = useState([]);
   const [subtasksMap, setSubtasksMap] = useState({});
   const [loading, setLoading] = useState(true);
@@ -277,20 +274,13 @@ export default function ProjectsPage() {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-
-    if (!token) {
-      router.replace('/login');
-      return;
-    }
-
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
 
     fetchProjects().finally(() => setLoading(false));
-  }, [router]);
+  }, []);
 
   const saveSubtasks = (updated) => {
     setSubtasksMap(updated);
@@ -364,60 +354,20 @@ export default function ProjectsPage() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    router.replace('/login');
-  };
-
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f5f5f5]">
+      <div className="flex flex-1 items-center justify-center p-12">
         <div className="text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#0374B5] border-t-transparent" />
-          <p className="text-sm font-medium text-slate-600">Cargando cursos...</p>
+          <p className="text-sm font-medium text-slate-600">Cargando proyectos...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f5f5f5]">
-      <aside className="flex w-56 shrink-0 flex-col bg-[#2D3B45] text-white lg:w-64">
-        <div className="border-b border-white/10 px-5 py-5">
-          <h2 className="text-base font-bold tracking-wide">ProyectosApp</h2>
-          {user && (
-            <p className="mt-1 truncate text-xs text-slate-300">{user.name}</p>
-          )}
-        </div>
-
-        <nav className="flex flex-1 flex-col gap-0.5 p-3">
-          <Link
-            href="/dashboard"
-            className="rounded px-3 py-2.5 text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            Inicio
-          </Link>
-          <Link
-            href="/dashboard/projects"
-            className="rounded bg-white/15 px-3 py-2.5 text-sm font-medium text-white"
-          >
-            Proyectos
-          </Link>
-        </nav>
-
-        <div className="border-t border-white/10 p-3">
-          <button
-            onClick={handleLogout}
-            className="w-full rounded px-3 py-2.5 text-left text-sm text-red-300 transition-colors hover:bg-white/10"
-          >
-            Cerrar Sesión
-          </button>
-        </div>
-      </aside>
-
-      <main className="flex-1 overflow-auto">
-        <header className="border-b border-slate-200 bg-white px-6 py-5 shadow-sm">
+    <>
+      <header className="border-b border-slate-200 bg-white px-6 py-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-[#2D3B45]">Mis Proyectos</h1>
@@ -602,7 +552,6 @@ export default function ProjectsPage() {
             })}
           </div>
         </div>
-      </main>
 
       {/* Modal con subtareas */}
       {selectedProject && (
@@ -739,6 +688,6 @@ export default function ProjectsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
