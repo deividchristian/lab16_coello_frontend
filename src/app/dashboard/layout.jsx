@@ -65,6 +65,9 @@ export default function DashboardLayout({ children }) {
           <Link href="/dashboard/projects" className={navClass('/dashboard/projects')}>
             Proyectos
           </Link>
+          <Link href="/dashboard/calendar" className={navClass('/dashboard/calendar')}>
+            Calendario
+          </Link>
         </nav>
 
         <div className="border-t border-white/10 p-3">
