@@ -93,9 +93,19 @@ export default function ProjectsPage() {
   const collaborators = users.filter((u) => u.role === 'Colaborador');
 
   const loadData = async () => {
-    const [projectList, userList] = await Promise.all([fetchProjects(), fetchUsers()]);
+    const projectList = await fetchProjects();
     setProjects(projectList);
-    setUsers(userList);
+
+    try {
+      const userList = await fetchUsers();
+      setUsers(userList);
+    } catch (err) {
+      setError(
+        `No se pudo cargar la lista de usuarios: ${err.message}. ` +
+          'Despliega el backend actualizado en Render (git push en el repo del backend).'
+      );
+    }
+
     return projectList;
   };
 
